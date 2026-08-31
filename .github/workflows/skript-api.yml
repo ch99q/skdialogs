@@ -1,0 +1,38 @@
+# Compiles against the newest Skript release once a week. Skript is deprecating the registration
+# API addons build on, so when a release removes something this addon uses, this run fails and
+# GitHub notifies, before any server hits it.
+name: skript-api
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  compile-against-latest-skript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+
+      - name: Find the latest Skript release
+        id: skript
+        run: |
+          meta=$(curl -fsSL https://repo.skriptlang.org/releases/com/github/SkriptLang/Skript/maven-metadata.xml)
+          # The repo also carries branch builds, so keep only plain X.Y.Z releases.
+          latest=$(printf '%s' "$meta" \
+            | grep -oE '<version>[0-9]+\.[0-9]+\.[0-9]+</version>' \
+            | sed -E 's:</?version>::g' | sort -V | tail -1)
+          test -n "$latest"
+          pinned=$(sed -n 's/^skriptVersion=//p' gradle.properties)
+          echo "version=$latest" >> "$GITHUB_OUTPUT"
+          echo "Pinned Skript is \`$pinned\`, latest is \`$latest\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Compile against it
+        run: ./gradlew build --no-daemon --stacktrace -PskriptVersion=${{ steps.skript.outputs.version }}
