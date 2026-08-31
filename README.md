@@ -2,6 +2,7 @@
 
 [![build](https://github.com/ch99q/skdialogs/actions/workflows/build.yml/badge.svg)](https://github.com/ch99q/skdialogs/actions/workflows/build.yml)
 [![paper-api](https://github.com/ch99q/skdialogs/actions/workflows/paper-api.yml/badge.svg)](https://github.com/ch99q/skdialogs/actions/workflows/paper-api.yml)
+[![skript-api](https://github.com/ch99q/skdialogs/actions/workflows/skript-api.yml/badge.svg)](https://github.com/ch99q/skdialogs/actions/workflows/skript-api.yml)
 
 A [Skript](https://github.com/SkriptLang/Skript) addon for
 [Paper's dialog API](https://docs.papermc.io/paper/dev/dialogs/), the modal windows
@@ -34,7 +35,7 @@ on dialog click "rules":
 
 ## Install
 
-1. Install [Skript](https://github.com/SkriptLang/Skript) 2.12 or newer on Paper 1.21.8 or newer.
+1. Install [Skript](https://github.com/SkriptLang/Skript) 2.15 or newer on Paper 1.21.8 or newer.
 2. Drop `skdialogs-<version>.jar` from the
    [latest release](https://github.com/ch99q/skdialogs/releases) into `plugins/`.
 3. Restart the server.
@@ -368,14 +369,15 @@ Requires a JDK 25, the version Paper 26.2 needs (the wrapper fetches Gradle itse
 ./gradlew build
 ```
 
-The jar lands in `build/libs/`. The addon compiles against the exact Paper build pinned in
-`gradle.properties`; to follow a new Paper build, bump that property and fix whatever no longer
-compiles.
+The jar lands in `build/libs/`. The addon compiles against the exact Paper build and Skript
+release pinned in `gradle.properties`; to follow a newer one, bump that property and fix whatever
+no longer compiles.
 
-CI builds every push and pull request, and a weekly `paper-api` job compiles against the latest
-Paper build, so a breaking change to the experimental dialog API shows up as a failed run instead
-of a surprise on a server. Pushing a `vX.Y.Z` tag attaches the jar to a GitHub release and
-publishes it to Modrinth.
+CI builds every push and pull request, and two weekly jobs compile against the latest release of
+each dependency: `paper-api` for Paper, whose dialog API is experimental, and `skript-api` for
+Skript, which is retiring the registration API addons build on. Either break shows up as a failed
+run instead of a surprise on a server. Pushing a `vX.Y.Z` tag attaches the jar to a GitHub release
+and publishes it to Modrinth.
 
 ## Contributing
 

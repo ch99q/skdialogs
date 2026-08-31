@@ -13,9 +13,9 @@ You need a JDK 25 (the version Paper 26.2 requires). The Gradle wrapper fetches 
 The jar lands in `build/libs/skdialogs-<version>.jar`.
 
 To test a change in game, set up a local Paper server matching `paperVersion` in
-`gradle.properties`, install [Skript](https://github.com/SkriptLang/Skript), drop the built jar
-into `plugins/`, and load a script from [`examples/`](examples/). `showcase.sk` exercises every
-component the addon exposes.
+`gradle.properties`, install [Skript](https://github.com/SkriptLang/Skript) matching
+`skriptVersion`, drop the built jar into `plugins/`, and load a script from
+[`examples/`](examples/). `showcase.sk` exercises every component the addon exposes.
 
 ## When the build breaks against a new Paper version
 
@@ -28,6 +28,18 @@ in one file.
 
 The scheduled `paper-api` workflow compiles against the newest Paper build every week, so a break
 usually shows up there first, as a failed run.
+
+## When the build breaks against a new Skript version
+
+Skript is retiring the `ch.njol.skript.Skript.register*` API in favour of the registry in
+`org.skriptlang.skript.registration`, so an addon that ignores a deprecation eventually stops
+loading outright. Every element is registered through the newer API and listed in
+[`DialogSyntax.java`](src/main/java/com/ch99q/skdialogs/elements/DialogSyntax.java); a new element
+is only live once it appears there, since Skript no longer scans the jar for syntax classes.
+
+Treat a deprecation warning from a Skript bump as work to do now rather than later. The scheduled
+`skript-api` workflow compiles against the newest Skript release every week and fails when
+something this addon uses is removed.
 
 ## Releasing
 
@@ -48,6 +60,7 @@ The Modrinth step needs one-time setup and is skipped until it is done:
 - A user-visible change adds a line to `CHANGELOG.md` under Unreleased.
 - Follow [Conventional Commits](https://www.conventionalcommits.org/) for commit messages
   (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`).
-- New syntax needs three things: doc annotations on the element (`@Name`, `@Description`,
-  `@Examples`, `@Since`), a section in the README, and an example or an addition to an existing one.
+- New syntax needs four things: a `register(SyntaxRegistry)` method on the element wired into
+  `DialogSyntax`, doc annotations on it (`@Name`, `@Description`, `@Examples`, `@Since`), a section
+  in the README, and an example or an addition to an existing one.
 - CI must pass; it builds the jar on every push and pull request.

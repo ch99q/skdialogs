@@ -6,6 +6,20 @@ notes on GitHub and Modrinth.
 
 ## [Unreleased]
 
+### Changed
+
+- **Requires Skript 2.15 or newer** (was 2.12). The addon now registers its syntax through
+  `org.skriptlang.skript.registration`, the API that replaces the `Skript.register*` calls Skript
+  has marked for removal; those replacements only exist from 2.15 on.
+- Dialog text is parsed by Skript's `TextComponentParser`, which returns an Adventure component
+  directly. The old path serialised through Bungee components to work around a JSON serializer
+  that reflected into `java.awt.Color`; that detour is gone. Formatting is unchanged.
+
+### Fixed
+
+- Event values, addon registration, and chat parsing no longer use Skript APIs marked for removal,
+  so the addon keeps loading when Skript drops them.
+
 ## [1.1.0] - 2026-07-17
 
 ### Added
