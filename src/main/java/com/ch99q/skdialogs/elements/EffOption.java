@@ -1,6 +1,5 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
 import ch.njol.skript.doc.Name;
@@ -12,6 +11,8 @@ import com.ch99q.skdialogs.model.DialogSpec;
 import com.ch99q.skdialogs.paper.Text;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Dialog Property")
 @Description({
@@ -33,13 +34,16 @@ public class EffOption extends DialogEffect {
 
     private static final int TITLE = 0, COLUMNS = 1, ESCAPE = 2, AFTER = 3, EXTERNAL = 4;
 
-    static {
-        Skript.registerEffect(EffOption.class,
-                "set [the] title [of [the] dialog] to %string%",
-                "set [the] columns [of [the] dialog] to %number%",
-                "set (closing|close) on escape [of [the] dialog] to %boolean%",
-                "set [the] after[ ]click [behaviour|behavior] [of [the] dialog] to (1¦close|2¦keep open|3¦wait[ for response])",
-                "set [the] external title [of [the] dialog] to %string%");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.builder(EffOption.class)
+                .supplier(EffOption::new)
+                .addPatterns(
+                        "set [the] title [of [the] dialog] to %string%",
+                        "set [the] columns [of [the] dialog] to %number%",
+                        "set (closing|close) on escape [of [the] dialog] to %boolean%",
+                        "set [the] after[ ]click [behaviour|behavior] [of [the] dialog] to (1¦close|2¦keep open|3¦wait[ for response])",
+                        "set [the] external title [of [the] dialog] to %string%")
+                .build());
     }
 
     private int property;

@@ -1,6 +1,5 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
 import ch.njol.skript.doc.Name;
@@ -11,6 +10,8 @@ import ch.njol.util.Kleenean;
 import com.ch99q.skdialogs.model.DialogSpec;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Dialog List Entry")
 @Description({
@@ -32,10 +33,13 @@ import org.jetbrains.annotations.Nullable;
 @Since("1.0.0, 1.1.0 (server links)")
 public class EffListEntry extends DialogEffect {
 
-    static {
-        Skript.registerEffect(EffListEntry.class,
-                "add dialog %string% to [the] list",
-                "add [the] server links to [the] list");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.builder(EffListEntry.class)
+                .supplier(EffListEntry::new)
+                .addPatterns(
+                        "add dialog %string% to [the] list",
+                        "add [the] server links to [the] list")
+                .build());
     }
 
     private static final int SERVER_LINKS = 1;

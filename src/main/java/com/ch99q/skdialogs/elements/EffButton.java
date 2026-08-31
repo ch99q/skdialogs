@@ -14,6 +14,8 @@ import com.ch99q.skdialogs.paper.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Dialog Button")
 @Description({
@@ -38,12 +40,15 @@ public class EffButton extends DialogEffect {
     private static final int EXIT_PATTERN = 1;
     private static final int RUN = 1, OPEN = 2, COPY = 3, SUGGEST = 4, SHOW = 5;
 
-    static {
+    public static void register(SyntaxRegistry registry) {
         String tail = "[%-string%] [labeled %-string%] [with tooltip %-string%] [with width %-number%]"
                 + " [that (1¦runs [command]|2¦opens [[the] url]|3¦copies|4¦suggests [command]|5¦shows [dialog]) %-string%]";
-        Skript.registerEffect(EffButton.class,
-                "add [a] button " + tail,
-                "add [a[n]] exit button " + tail);
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.builder(EffButton.class)
+                .supplier(EffButton::new)
+                .addPatterns(
+                        "add [a] button " + tail,
+                        "add [a[n]] exit button " + tail)
+                .build());
     }
 
     private boolean exit;

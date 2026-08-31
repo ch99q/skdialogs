@@ -1,6 +1,5 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
 import ch.njol.skript.doc.Name;
@@ -13,6 +12,8 @@ import com.ch99q.skdialogs.paper.Text;
 import org.bukkit.event.Event;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Dialog Body")
 @Description({
@@ -32,12 +33,15 @@ public class EffBody extends DialogEffect {
     private static final int MESSAGE = 0, ITEM = 1;
     private static final int NO_TOOLTIP = 1, NO_DECORATIONS = 2;
 
-    static {
-        Skript.registerEffect(EffBody.class,
-                "add [a] [plain] body %string% [with width %-number%]",
-                "add [an] item body %itemstack% [with description %-string%]"
-                        + " [(1¦without [the] tooltip)] [(2¦without [the] decorations)]"
-                        + " [sized %-number% by %-number%]");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.builder(EffBody.class)
+                .supplier(EffBody::new)
+                .addPatterns(
+                        "add [a] [plain] body %string% [with width %-number%]",
+                        "add [an] item body %itemstack% [with description %-string%]"
+                                + " [(1¦without [the] tooltip)] [(2¦without [the] decorations)]"
+                                + " [sized %-number% by %-number%]")
+                .build());
     }
 
     private int kind;

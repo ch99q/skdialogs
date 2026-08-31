@@ -19,6 +19,8 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Dropdown Input Section")
 @Description({
@@ -35,8 +37,11 @@ import java.util.List;
 @Since("1.0.0")
 public class SecDropdown extends InlineSection {
 
-    static {
-        Skript.registerSection(SecDropdown.class, "add (dropdown|choice) input %string% [labeled %-string%]");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.builder(SecDropdown.class)
+                .supplier(SecDropdown::new)
+                .addPattern("add (dropdown|choice) input %string% [labeled %-string%]")
+                .build());
     }
 
     private Expression<String> key;

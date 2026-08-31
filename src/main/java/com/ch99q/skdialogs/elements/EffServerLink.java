@@ -1,6 +1,5 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
 import ch.njol.skript.doc.Name;
@@ -16,6 +15,8 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.URI;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Server Link")
 @Description({
@@ -37,12 +38,15 @@ public class EffServerLink extends Effect {
 
     private static final int LABELED = 0, TYPED = 1, CLEAR = 2;
 
-    static {
-        Skript.registerEffect(EffServerLink.class,
-                "add [a] server link labeled %string% to [url] %string%",
-                "add [a|the] (1¦bug report|2¦community guidelines|3¦support|4¦status|5¦feedback"
-                        + "|6¦community|7¦website|8¦forum[s]|9¦news|10¦announcement[s]) server link to [url] %string%",
-                "(clear|delete) [all] [the] server links");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.builder(EffServerLink.class)
+                .supplier(EffServerLink::new)
+                .addPatterns(
+                        "add [a] server link labeled %string% to [url] %string%",
+                        "add [a|the] (1¦bug report|2¦community guidelines|3¦support|4¦status|5¦feedback"
+                                + "|6¦community|7¦website|8¦forum[s]|9¦news|10¦announcement[s]) server link to [url] %string%",
+                        "(clear|delete) [all] [the] server links")
+                .build());
     }
 
     private int action;

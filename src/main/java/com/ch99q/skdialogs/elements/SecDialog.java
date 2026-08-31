@@ -1,6 +1,5 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.config.SectionNode;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
@@ -16,6 +15,8 @@ import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Create Dialog")
 @Description({
@@ -35,8 +36,11 @@ import java.util.List;
 @Since("1.0.0")
 public class SecDialog extends InlineSection {
 
-    static {
-        Skript.registerSection(SecDialog.class, "(create|make) dialog [(named|with id)] %string%");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.SECTION, SyntaxInfo.builder(SecDialog.class)
+                .supplier(SecDialog::new)
+                .addPattern("(create|make) dialog [(named|with id)] %string%")
+                .build());
     }
 
     private Expression<String> id;

@@ -1,6 +1,5 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
 import ch.njol.skript.doc.Name;
@@ -16,6 +15,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Dialog Input")
 @Description({
@@ -38,16 +39,19 @@ public class EffInput extends DialogEffect {
     private static final int TEXT = 0, BOOLEAN = 1, SLIDER = 2, DROPDOWN = 3;
     private static final int MULTILINE_MARK = 1;
 
-    static {
-        Skript.registerEffect(EffInput.class,
-                "add text input %string% [labeled %-string%] [with default %-string%] [with max[imum] length %-number%]"
-                        + " [with width %-number%] [(1¦multiline [up to %-number% lines])]",
-                "add (boolean|toggle) input %string% [labeled %-string%] [with default %-boolean%]"
-                        + " [with values %-string% and %-string%]",
-                "add (slider|number) input %string% [labeled %-string%] (from|between) %number% (to|and) %number%"
-                        + " [(by|with step) %-number%] [with default %-number%] [with format %-string%] [with width %-number%]",
-                "add (dropdown|choice) input %string% [labeled %-string%] with options %strings% [with default %-string%]"
-                        + " [with width %-number%]");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.builder(EffInput.class)
+                .supplier(EffInput::new)
+                .addPatterns(
+                        "add text input %string% [labeled %-string%] [with default %-string%] [with max[imum] length %-number%]"
+                                + " [with width %-number%] [(1¦multiline [up to %-number% lines])]",
+                        "add (boolean|toggle) input %string% [labeled %-string%] [with default %-boolean%]"
+                                + " [with values %-string% and %-string%]",
+                        "add (slider|number) input %string% [labeled %-string%] (from|between) %number% (to|and) %number%"
+                                + " [(by|with step) %-number%] [with default %-number%] [with format %-string%] [with width %-number%]",
+                        "add (dropdown|choice) input %string% [labeled %-string%] with options %strings% [with default %-string%]"
+                                + " [with width %-number%]")
+                .build());
     }
 
     private int kind;

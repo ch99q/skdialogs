@@ -15,6 +15,8 @@ import com.ch99q.skdialogs.model.DialogSpec.Input;
 import com.ch99q.skdialogs.paper.Text;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Dropdown Option")
 @Description({
@@ -25,9 +27,11 @@ import org.jetbrains.annotations.Nullable;
 @Since("1.0.0")
 public class EffOptionEntry extends Effect {
 
-    static {
-        Skript.registerEffect(EffOptionEntry.class,
-                "option %string% [labeled %-string%] [(1¦[as] [the] default)]");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.builder(EffOptionEntry.class)
+                .supplier(EffOptionEntry::new)
+                .addPattern("option %string% [labeled %-string%] [(1¦[as] [the] default)]")
+                .build());
     }
 
     private Expression<String> id;

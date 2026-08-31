@@ -1,6 +1,5 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
 import ch.njol.skript.doc.Name;
@@ -13,6 +12,8 @@ import com.ch99q.skdialogs.paper.PaperDialogs;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Close Dialog")
 @Description("Closes whatever dialog the given players currently have open.")
@@ -20,8 +21,11 @@ import org.jetbrains.annotations.Nullable;
 @Since("1.0.0")
 public class EffClose extends Effect {
 
-    static {
-        Skript.registerEffect(EffClose.class, "close [the] [current] dialog (for|of|to) %players%");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EFFECT, SyntaxInfo.builder(EffClose.class)
+                .supplier(EffClose::new)
+                .addPattern("close [the] [current] dialog (for|of|to) %players%")
+                .build());
     }
 
     private Expression<Player> players;

@@ -1,6 +1,5 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.SkriptEvent;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
@@ -9,21 +8,30 @@ import com.ch99q.skdialogs.paper.PaperDialogs.Click;
 import io.papermc.paper.event.player.PlayerCustomClickEvent;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.bukkit.registration.BukkitSyntaxInfos;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 public class EvtDialog extends SkriptEvent {
 
-    static {
-        Skript.registerEvent("Dialog Click", EvtDialog.class, PlayerCustomClickEvent.class,
-                        "dialog (click|submit|button click)",
-                        "dialog (click|submit) [(of|for)] %string%")
-                .description("Fires when a player presses a button on a dialog this addon created. "
-                                + "An optional id restricts the event to one dialog.",
-                        "Inside it, 'event-player' is the player, 'the clicked button' is the pressed "
-                                + "button's id, and 'dialog input \"key\"' reads a submitted input value.")
-                .examples("on dialog click \"welcome\":",
-                        "\tif the clicked button is \"warrior\":",
-                        "\t\tsend \"You chose the warrior kit!\" to event-player")
-                .since("1.0.0");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(BukkitSyntaxInfos.Event.KEY,
+                BukkitSyntaxInfos.Event.builder(EvtDialog.class, "Dialog Click")
+                        .supplier(EvtDialog::new)
+                        .addEvent(PlayerCustomClickEvent.class)
+                        .addPatterns(
+                                "dialog (click|submit|button click)",
+                                "dialog (click|submit) [(of|for)] %string%")
+                        .addDescription("Fires when a player presses a button on a dialog this addon created. "
+                                        + "An optional id restricts the event to one dialog.",
+                                "Inside it, 'event-player' is the player, 'the clicked button' is the pressed "
+                                        + "button's id, and 'dialog input \"key\"' reads a submitted input value.")
+                        .addExample("""
+                                on dialog click "welcome":
+                                \tif the clicked button is "warrior":
+                                \t\tsend "You chose the warrior kit!" to event-player
+                                """)
+                        .addSince("1.0.0")
+                        .build());
     }
 
     private @Nullable Literal<String> dialogId;

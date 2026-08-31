@@ -1,12 +1,10 @@
 package com.ch99q.skdialogs.elements;
 
-import ch.njol.skript.Skript;
 import ch.njol.skript.doc.Description;
 import ch.njol.skript.doc.Examples;
 import ch.njol.skript.doc.Name;
 import ch.njol.skript.doc.Since;
 import ch.njol.skript.lang.Expression;
-import ch.njol.skript.lang.ExpressionType;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
 import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.util.Kleenean;
@@ -15,6 +13,9 @@ import com.ch99q.skdialogs.paper.PaperDialogs.Click;
 import io.papermc.paper.event.player.PlayerCustomClickEvent;
 import org.bukkit.event.Event;
 import org.jetbrains.annotations.Nullable;
+import org.skriptlang.skript.registration.DefaultSyntaxInfos;
+import org.skriptlang.skript.registration.SyntaxInfo;
+import org.skriptlang.skript.registration.SyntaxRegistry;
 
 @Name("Clicked Button / Dialog Id")
 @Description("Inside a dialog click event: the id of the button that was pressed, or the id of the dialog itself.")
@@ -27,10 +28,14 @@ public class ExprClicked extends SimpleExpression<String> {
 
     private static final int BUTTON = 0, DIALOG = 1;
 
-    static {
-        Skript.registerExpression(ExprClicked.class, String.class, ExpressionType.SIMPLE,
-                "[the] clicked [dialog] button",
-                "[the] [clicked] dialog id");
+    public static void register(SyntaxRegistry registry) {
+        registry.register(SyntaxRegistry.EXPRESSION, DefaultSyntaxInfos.Expression.builder(ExprClicked.class, String.class)
+                .supplier(ExprClicked::new)
+                .priority(SyntaxInfo.SIMPLE)
+                .addPatterns(
+                        "[the] clicked [dialog] button",
+                        "[the] [clicked] dialog id")
+                .build());
     }
 
     private int what;
