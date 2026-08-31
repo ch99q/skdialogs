@@ -6,6 +6,8 @@ notes on GitHub and Modrinth.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-08-31
+
 ### Changed
 
 - **Requires Skript 2.15 or newer** (was 2.12). The addon now registers its syntax through
