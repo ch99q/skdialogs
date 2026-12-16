@@ -35,6 +35,9 @@ on dialog click "rules":
 
 ## Install
 
+Use **Java 21** for Paper 1.21.x and **Java 25** for Paper 26.x, as required by those server
+versions. SkDialogs is compiled to run on Java 21 or newer.
+
 1. Install [Skript](https://github.com/SkriptLang/Skript) 2.15 or newer on Paper 1.21.8 or newer.
 2. Drop `skdialogs-<version>.jar` from the
    [latest release](https://github.com/ch99q/skdialogs/releases) into `plugins/`.
@@ -363,15 +366,16 @@ the dialog does not have gives nothing.
 
 ## Build
 
-Requires a JDK 25, the version Paper 26.2 needs (the wrapper fetches Gradle itself).
+Requires JDK 21 or newer (the wrapper fetches Gradle itself). The release build uses the oldest
+supported Paper and Skript APIs and targets Java 21. Use JDK 25 when checking against Paper 26.x.
 
 ```sh
 ./gradlew build
 ```
 
-The jar lands in `build/libs/`. The addon compiles against the exact Paper build and Skript
-release pinned in `gradle.properties`; to follow a newer one, bump that property and fix whatever
-no longer compiles.
+The jar lands in `build/libs/`. The baseline Paper and Skript versions are in `gradle.properties`.
+Use `-PpaperVersion=...` and `-PskriptVersion=...` to check a newer pair without changing the release
+baseline.
 
 CI builds every push and pull request, and two weekly jobs compile against the latest release of
 each dependency: `paper-api` for Paper, whose dialog API is experimental, and `skript-api` for

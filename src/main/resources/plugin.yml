@@ -1,7 +1,7 @@
 name: SkDialogs
 version: '${version}'
 main: com.ch99q.skdialogs.SkDialogs
-api-version: '1.21'
+api-version: '1.21.8'
 author: Christian Hansen
 description: Skript syntax for Paper's dialog windows.
 depend: [Skript]

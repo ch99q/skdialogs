@@ -19,12 +19,11 @@ import io.papermc.paper.registry.set.RegistrySet;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Turns a {@link DialogSpec} into a live Paper dialog, shows it, and reads its responses. All
@@ -40,21 +39,22 @@ public final class PaperDialogs {
     /** Namespace of every click key this plugin generates, so its events are told apart from other clicks. */
     public static final String NAMESPACE = "skdialogs";
 
-    /**
-     * A resolved click: which dialog and button the player pressed, whether it exits, and the id of
-     * another dialog to open (for navigation buttons), or null.
-     */
-    public record Click(String dialogId, String buttonId, boolean exit, String showTarget) {}
+    /** A resolved click, including the exit behavior of the view that actually supplied it. */
+    public record Click(String dialogId, String buttonId, boolean closeOnClick, String showTarget) {}
 
-    private static final ConcurrentHashMap<String, Click> CLICKS = new ConcurrentHashMap<>();
-    private static final AtomicLong COUNTER = new AtomicLong();
+    private static final ClickRoutes<Click> CLICKS = new ClickRoutes<>();
 
-    /** Builds a live dialog from its description, registering fresh click keys for its buttons. */
+    /** Builds a live dialog, reusing click keys without invalidating views already on screen. */
     public static Dialog build(DialogSpec spec) {
-        CLICKS.values().removeIf(c -> c.dialogId().equals(spec.id));
-        DialogBase base = buildBase(spec);
-        DialogType type = buildType(spec);
-        return Dialog.create(factory -> factory.empty().base(base).type(type));
+        return build(spec, new DialogBuild<>());
+    }
+
+    private static Dialog build(DialogSpec spec, DialogBuild<Dialog> tree) {
+        return tree.resolve(spec.id, () -> {
+            DialogBase base = buildBase(spec);
+            DialogType type = buildType(spec, tree);
+            return Dialog.create(factory -> factory.empty().base(base).type(type));
+        });
     }
 
     private static DialogBase buildBase(DialogSpec spec) {
@@ -153,11 +153,12 @@ public final class PaperDialogs {
         return format.replace("{label}", "%1$s").replace("{value}", "%2$s");
     }
 
-    private static DialogType buildType(DialogSpec spec) {
-        ActionButton exit = spec.exit != null ? buildButton(spec.id, spec.exit, true) : null;
+    private static DialogType buildType(DialogSpec spec, DialogBuild<Dialog> tree) {
+        boolean closeOnExit = DialogBase.DialogAfterAction.NONE.name().equals(spec.afterAction);
+        ActionButton exit = spec.exit != null ? buildButton(spec.id, spec.exit, closeOnExit) : null;
 
         if (!spec.listDialogs.isEmpty()) {
-            return buildList(spec, exit);
+            return buildList(spec, exit, tree);
         }
         if (spec.serverLinks) {
             return DialogType.serverLinks(exit, spec.columns != null ? spec.columns : 2, 150);
@@ -184,12 +185,12 @@ public final class PaperDialogs {
         return builder.build();
     }
 
-    private static DialogType buildList(DialogSpec spec, ActionButton exit) {
+    private static DialogType buildList(DialogSpec spec, ActionButton exit, DialogBuild<Dialog> tree) {
         List<Dialog> dialogs = new ArrayList<>();
         for (String id : spec.listDialogs) {
             DialogSpec referenced = Dialogs.get(id);
             if (referenced != null) {
-                dialogs.add(build(referenced));
+                dialogs.add(build(referenced, tree));
             }
         }
         RegistrySet<Dialog> set = RegistrySet.valueSet(RegistryKey.DIALOG, dialogs);
@@ -199,22 +200,22 @@ public final class PaperDialogs {
         return builder.build();
     }
 
-    private static ActionButton buildButton(String dialogId, DialogSpec.Button b, boolean exit) {
+    private static ActionButton buildButton(String dialogId, DialogSpec.Button b, boolean closeOnClick) {
         ActionButton.Builder builder = ActionButton.builder(b.label);
         if (b.tooltip != null) builder.tooltip(b.tooltip);
         if (b.width != null) builder.width(b.width);
-        builder.action(actionFor(dialogId, b, exit));
+        builder.action(actionFor(dialogId, b, closeOnClick));
         return builder.build();
     }
 
-    private static DialogAction actionFor(String dialogId, DialogSpec.Button b, boolean exit) {
+    private static DialogAction actionFor(String dialogId, DialogSpec.Button b, boolean closeOnClick) {
         return switch (b.action) {
             case COMMAND -> commandAction(b.actionValue);
             case URL -> DialogAction.staticAction(ClickEvent.openUrl(b.actionValue));
             case COPY -> DialogAction.staticAction(ClickEvent.copyToClipboard(b.actionValue));
             case SUGGEST -> DialogAction.staticAction(ClickEvent.suggestCommand(b.actionValue));
-            case SHOW -> customClick(dialogId, b.id, exit, b.actionValue);
-            default -> customClick(dialogId, b.id, exit, null);
+            case SHOW -> customClick(dialogId, b.id, closeOnClick, b.actionValue);
+            default -> customClick(dialogId, b.id, closeOnClick, null);
         };
     }
 
@@ -226,9 +227,8 @@ public final class PaperDialogs {
         return DialogAction.staticAction(ClickEvent.runCommand(command.startsWith("/") ? command : "/" + command));
     }
 
-    private static DialogAction customClick(String dialogId, String buttonId, boolean exit, String showTarget) {
-        String value = "c" + COUNTER.incrementAndGet();
-        CLICKS.put(NAMESPACE + ":" + value, new Click(dialogId, buttonId, exit, showTarget));
+    private static DialogAction customClick(String dialogId, String buttonId, boolean closeOnClick, String showTarget) {
+        String value = CLICKS.register(new Click(dialogId, buttonId, closeOnClick, showTarget));
         return DialogAction.customClick(Key.key(NAMESPACE, value), null);
     }
 
@@ -259,21 +259,23 @@ public final class PaperDialogs {
         if (click.showTarget() != null) {
             DialogSpec target = Dialogs.get(click.showTarget());
             if (target != null) {
-                show(player, build(target));
+                try {
+                    show(player, build(target));
+                } catch (RuntimeException e) {
+                    Bukkit.getLogger().warning("[SkDialogs] failed to show dialog '" + target.id + "': " + e.getMessage());
+                }
             }
             return;
         }
-        if (click.exit()) {
-            DialogSpec spec = Dialogs.get(click.dialogId());
-            if (spec != null && DialogBase.DialogAfterAction.NONE.name().equals(spec.afterAction)) {
-                close(player);
-            }
+        if (click.closeOnClick()) {
+            close(player);
         }
     }
 
     /** Resolves the dialog and button behind a click event, or {@code null} if it was not one of ours. */
     public static Click clickOf(PlayerCustomClickEvent event) {
-        return CLICKS.get(event.getIdentifier().asString());
+        Key key = event.getIdentifier();
+        return NAMESPACE.equals(key.namespace()) ? CLICKS.resolve(key.value()) : null;
     }
 
     /** The player who submitted the dialog, or {@code null} if they were not in the game phase. */
