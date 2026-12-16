@@ -4,7 +4,8 @@ Thanks for helping improve SkDialogs. Issues and pull requests are welcome.
 
 ## Dev setup
 
-You need a JDK 25 (the version Paper 26.2 requires). The Gradle wrapper fetches everything else.
+Use JDK 21 or newer for the baseline build. Use JDK 25 for checks against Paper 26.x. The Gradle
+wrapper fetches everything else.
 
 ```sh
 ./gradlew build
@@ -19,9 +20,9 @@ To test a change in game, set up a local Paper server matching `paperVersion` in
 
 ## When the build breaks against a new Paper version
 
-The addon compiles against a pinned Paper build on purpose: the dialog API is experimental, and a
-compile error against a known version beats a silent failure at runtime. To move to a new Paper
-build, bump `paperVersion` in `gradle.properties` and fix what no longer compiles. All contact with
+The release build compiles against the oldest supported Paper API so it does not accidentally use
+newer APIs. The dialog API is experimental, so also compile against newer Paper builds with
+`-PpaperVersion=...` before claiming compatibility. All contact with
 the dialog API is in
 [`PaperDialogs.java`](src/main/java/com/ch99q/skdialogs/paper/PaperDialogs.java), so the fixes stay
 in one file.

@@ -6,6 +6,14 @@ notes on GitHub and Modrinth.
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-16
+
+### Fixed
+
+- Opening the same dialog again no longer breaks buttons on views already open to other players.
+- Circular nested dialog lists now report a helpful error instead of overflowing the stack.
+- The plugin JAR now targets Java 21 so it can load on supported Paper 1.21.x servers running Java 21 (1.21.8 and newer).
+
 ## [1.2.0] - 2026-08-31
 
 ### Changed

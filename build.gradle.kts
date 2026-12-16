@@ -1,3 +1,5 @@
+import org.gradle.api.attributes.java.TargetJvmVersion
+
 plugins {
     java
     id("com.modrinth.minotaur") version "2.9.0"
@@ -20,12 +22,25 @@ dependencies {
     // Compile-only: the server provides both at runtime.
     compileOnly("io.papermc.paper:paper-api:$paperVersion")
     compileOnly("com.github.SkriptLang:Skript:$skriptVersion")
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-// The Java version the pinned Paper requires; no toolchain pin, so any newer JDK can run the build.
+// Compile against APIs that the build JVM can read, including modern Paper on JDK 25.
+// This does not change the Java 21 bytecode target of the plugin itself.
+configurations.compileClasspath {
+    attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, Runtime.version().feature())
+}
+
+// Release builds use the oldest supported APIs and run on Paper 1.21.x with Java 21.
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.release = 25
+    options.release = 21
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.processResources {
@@ -42,7 +57,7 @@ modrinth {
     versionNumber.set(version as String)
     versionType.set("release")
     uploadFile.set(tasks.jar)
-    // Binary-compatible back to 1.21.8, the first Paper with the full dialog API.
+    // Minecraft target versions; run each Paper line on its supported JVM.
     gameVersions.addAll("1.21.8", "1.21.9", "1.21.10", "1.21.11", "26.1.1", "26.1.2", "26.2")
     loaders.addAll("paper", "purpur")
     dependencies {
